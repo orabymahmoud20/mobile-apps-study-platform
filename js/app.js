@@ -370,16 +370,27 @@ function essayPanel(id) {
 function bookQPanel(id) {
   var b = (window.BOOKQ || {})[id];
   if (!b) return "";
+  var A = b.ans || {};
+  var esc = function (t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); };
   var h = '<div class="bookq">' +
     '<div class="bqh"><h3>أسئلة الكتاب</h3><span class="tag">' + b.items.length + ' أسئلة</span></div>' +
     '<div class="bqsub">' + b.heading + ' — منقولة بنصها من الكتاب، ص ' + b.page.replace(/^ص /, "") +
     '. دي أسئلة الكتاب نفسه، مش جزء من الـ250 سؤال اللي فوق، وأرقامها زي ما هي في الكتاب.</div>' +
-    '<div class="note" style="margin-bottom:16px">الكتاب مش بينشر إجابات للأسئلة دي — مفيش مفتاح إجابات في الملف، ودي أسئلة مقالية بتتحل بالكتابة، فمفيش «شوف الإجابة» هنا.</div>';
+    '<div class="note" style="margin-bottom:16px">الكتاب مش بينشر إجابات للأسئلة دي. الإجابات اللي تحت نموذجية، مكتوبة من نص الكتاب نفسه ومحال عليها بالصفحة.</div>';
   if (b.extra) h += '<div class="extra">' + b.extra + '</div>';
   h += b.items.map(function (q, i) {
     var pg = (b.pages && b.pages[i + 1]) ? 'الكتاب ص ' + b.pages[i + 1] : 'الكتاب ص ' + b.page.replace(/^ص /, "");
+    var a = A[i + 1];
+    var ans = "";
+    if (a) {
+      ans = '<details class="ans"><summary>شوف الإجابة</summary>' +
+        (a.t.length > 1 ? '<ul>' + a.t.map(function (l) { return '<li>' + l + '</li>'; }).join("") + '</ul>'
+                        : '<div class="ansp">' + a.t[0] + '</div>') +
+        (a.code ? '<pre class="code"><code>' + esc(a.code) + '</code></pre>' : '') +
+        '<div class="anssrc">مصدر الإجابة: الكتاب ص ' + a.p + '</div></details>';
+    }
     return '<div class="qcard"><div class="qhead"><span class="qnum">' + (i + 1) + '</span><span class="qref">' + pg + '</span></div>' +
-      '<div class="qtext">' + q + '</div></div>';
+      '<div class="qtext">' + q + '</div>' + ans + '</div>';
   }).join("");
   return h + '</div>';
 }
