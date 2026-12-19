@@ -115,6 +115,10 @@ function viewFiles() {
     '<a class="btn btn-ghost btn-sm" href="#/book">' + ICON.play + 'تقليب</a>' +
     '<button class="btn btn-primary btn-sm" data-pdfopen="book" data-pdfpages="' + BOOK_PDF.pages + '" data-pdfpage="13" data-pdftitle="الكتاب — PDF">' + ICON.pdf + 'PDF</button>');
 
+  var memoRow = fileRow(ICON.pdf, MEMO.title, MEMO.src + " · " + MEMO.pages + " صفحة — تطبيقات الهواتف، UX/UI، Figma، Dart، Flutter",
+    '<button class="btn btn-primary btn-sm" data-memoopen="0">' + ICON.play + 'اقرا</button>' +
+    '<button class="btn btn-ghost btn-sm" data-pdfopen="' + MEMO.file + '" data-pdfpages="' + MEMO.pages + '" data-pdfpage="1" data-pdftitle="' + MEMO.title + '">' + ICON.pdf + 'PDF</button>');
+
   var groups = CHAPTERS.map(function (ch) {
     var rows = ch.decks.map(function (d) {
       var dp = DECK_PDF[d.key] || { file: "", pages: 1, start: 1 };
@@ -134,6 +138,7 @@ function viewFiles() {
 
   app.innerHTML =
     '<div class="chhero"><div class="crumb"><a href="#/">الفصول</a> / الملفات</div><h1>كل ملفات المادة</h1><div class="en" style="text-align:right">Book · Decks · Appendices</div></div>' +
+    '<div class="filegroup"><div class="ghead"><span class="dot" style="background:var(--acc)"></span><h3>المذكرة الدراسية</h3></div>' + memoRow + '</div>' +
     '<div class="filegroup"><div class="ghead"><span class="dot" style="background:var(--acc)"></span><h3>الكتاب</h3></div>' + bookRow + '</div>' +
     groups +
     '<div class="filegroup"><div class="ghead"><span class="dot" style="background:var(--acc)"></span><h3>ملاحق ومراجع</h3></div>' + extras + '</div>';
@@ -193,6 +198,11 @@ function viewChapter(id) {
     renderSummary(id) +
     (ch.note ? '<div class="note"><strong>ملاحظة على التنظيم:</strong> ' + ch.note + '</div>' : '') +
     '<div style="margin-top:16px"><button class="btn ' + (st.summary ? "btn-ghost" : "btn-primary") + '" data-done="summary" data-ch="' + id + '">' + (st.summary ? "✓ اتقرا" : "خلصت الملخص") + '</button></div>' +
+    (MEMO.units[id] ? '<div class="memocard"><div class="mico">' + ICON.pdf + '</div>' +
+      '<div class="minfo"><b>المذكرة الدراسية — ' + MEMO.units[id].label + '</b>' +
+      '<span>مذكرة تانية للمادة كلها في ملف واحد (' + MEMO.pages + ' صفحة). بتفتح على ' + MEMO.units[id].span + ' بتاعة الفصل ده جوه المنصة.</span></div>' +
+      '<div class="macts"><button class="btn btn-primary btn-sm" data-memoopen="' + id + '">' + ICON.play + 'افتح المذكرة</button>' +
+      '<button class="btn btn-ghost btn-sm" data-pdfopen="' + MEMO.file + '" data-pdfpages="' + MEMO.pages + '" data-pdfpage="' + MEMO.units[id].page + '" data-pdftitle="المذكرة الدراسية — الفصل ' + id + '">' + ICON.pdf + 'PDF</button></div></div>' : '') +
     '</section>' +
 
     '<section class="panel" id="deck"><h2><span class="badge">2</span> البرزنتيشن</h2>' +

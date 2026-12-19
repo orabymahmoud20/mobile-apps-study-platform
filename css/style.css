@@ -364,3 +364,11 @@ pre.code code{font-family:inherit;white-space:pre}
 .bookq .ansp{font-size:16px;line-height:1.9;margin-top:12px}
 .bookq .anssrc{font-size:13px;color:var(--muted);margin-top:10px}
 .bookq pre.code{font-size:13.5px;overflow-x:auto}
+
+/* study memo card (behind each chapter summary) */
+.memocard{display:flex;align-items:center;gap:14px;margin-top:18px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#fbf8f1}
+.memocard .mico{flex:0 0 auto;width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--acc-soft);color:var(--acc)}
+.memocard .minfo{flex:1;min-width:0}
+.memocard .minfo b{display:block;font-size:15.5px;margin-bottom:3px}
+.memocard .minfo span{font-size:13px;color:var(--muted);display:block;line-height:1.65}
+@media (max-width:560px){.memocard{flex-wrap:wrap}.memocard .minfo{flex:1 1 100%;order:3}.memocard .btn{margin-inline-start:auto}}

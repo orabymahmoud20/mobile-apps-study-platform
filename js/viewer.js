@@ -21,6 +21,13 @@ function openDeck(chId, key) {
   renderViewer();
 }
 
+function openMemo(chId) {
+  var u = MEMO.units[chId] || { page: 1 };
+  var imgs = []; for (var n = 1; n <= MEMO.pages; n++) imgs.push(memoImg(n));
+  V = { open: true, type: "deck", ch: 0, key: "memo", i: Math.max(0, u.page - 1), images: imgs, title: MEMO.title, sub: MEMO.src, labels: [], mark: null, zoom: 1 };
+  renderViewer();
+}
+
 function openProject() {
   V = { open: true, type: "deck", ch: 0, key: "project", i: 0, images: [PROJECT.img], title: PROJECT.title, sub: PROJECT.src, labels: [], mark: null, zoom: 1 };
   renderViewer();
@@ -56,7 +63,7 @@ function renderViewer() {
       return '<a class="vbtn" style="' + (d.key === V.key ? "background:var(--acc);border-color:var(--acc);color:#08120f" : "") + '" href="#/ch/' + V.ch + '/deck/' + d.key + '">' + d.title + '</a>';
     }).join("");
   }
-  var counter = isBook ? bookCounter() : ("شريحة " + (V.i + 1) + " من " + V.images.length);
+  var counter = isBook ? bookCounter() : (V.key === "memo" ? ("صفحة " + (V.i + 1) + " من " + V.images.length) : ("شريحة " + (V.i + 1) + " من " + V.images.length));
 
   viewer.innerHTML =
     '<div class="vhead"><div><div class="vt">' + V.title + '</div><div class="vs">' + V.sub + '</div></div>' +
@@ -341,6 +348,8 @@ function route(keepScroll) {
 document.addEventListener("click", function (e) {
   var sc = e.target.closest ? e.target.closest("[data-scroll]") : null;
   if (sc) { var el = document.getElementById(sc.getAttribute("data-scroll")); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+  var mo = e.target.closest ? e.target.closest("[data-memoopen]") : null;
+  if (mo) { e.preventDefault(); openMemo(parseInt(mo.getAttribute("data-memoopen"), 10) || 0); return; }
   var pd = e.target.closest ? e.target.closest("[data-pdfopen],[data-pdfnav],[data-pdfgo],[data-pdfsearch]") : null;
   if (pd) {
     if (pd.hasAttribute("data-pdfnav")) { pdfGo(PV.page + parseInt(pd.getAttribute("data-pdfnav"), 10)); return; }

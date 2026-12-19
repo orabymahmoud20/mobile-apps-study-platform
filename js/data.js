@@ -16,6 +16,7 @@ const PROJECT = {
 };
 
 function bookImg(n) { return "assets/book/p" + String(n).padStart(3, "0") + ".webp"; }
+function memoImg(n) { return "assets/deck/memo/p" + String(n).padStart(3, "0") + ".webp"; }
 function deckImg(key, n) { return "assets/deck/" + key + "/p" + String(n).padStart(3, "0") + ".webp"; }
 function bookCount(ch) { return ch.book.to - ch.book.from + 1; }
 function printedPage(pdfPage) { var p = pdfPage - 12; return p > 0 ? "ص " + p : "غلاف الفصل"; }
@@ -41,6 +42,20 @@ var EXTRAS = [
   { file: "essay", pages: 2, title: "مقالي — أسئلة وإجابات", note: "ورقة إجابات نموذجية: مراحل دورة الحياة، معايير الجودة، الأنماط الأربعة، المتجاوب والمتكيف، وأبعاد تجربة المستخدم. بتراجع بيها الفصل الأول والتاني.", where: "مراجعة الفصل 1 و2" },
   { file: "coding", pages: 2, title: "تمارين برمجة Dart", note: "تمارين عملية: if للتحقق من العمر، وحلقات for للطباعة والمجموع والأرقام الزوجية وجدول الضرب.", where: "مع الفصل 4" }
 ];
+var MEMO = {
+  file: "study-guide",
+  pages: 11,
+  src: "المذكرة الدراسية — تصميم وتطوير تطبيقات الهواتف المحمولة.pdf",
+  title: "المذكرة الدراسية",
+  units: {
+    1: { page: 1, label: "تطبيقات الهواتف المحمولة", span: "ص 1" },
+    2: { page: 2, label: "تجربة المستخدم وواجهة المستخدم", span: "ص 2–3" },
+    3: { page: 4, label: "Figma والنماذج الأولية", span: "ص 4–6" },
+    4: { page: 7, label: "Dart", span: "ص 7" },
+    5: { page: 8, label: "Flutter", span: "ص 8–11" }
+  }
+};
+
 function pdfPath(file) { return "assets/pdf/" + file + ".pdf"; }
 function pdfURL(file, page, zoom) { return pdfPath(file) + "#page=" + page + "&zoom=" + (zoom || "page-width"); }
 function pdfIndexPath(file) { return "assets/search/" + file + ".js"; }
