@@ -277,7 +277,8 @@ function viewBank(id, tab) {
     '<div class="qtabs">' + tabs.map(function (t) {
       return '<button class="qtab ' + (BT.tab === t[0] ? "on" : "") + '" data-btab="' + t[0] + '">' + t[1] + '<i>' + t[2] + '</i></button>';
     }).join("") + '</div>' +
-    '<div id="qpanel"></div>';
+    '<div id="qpanel"></div>' +
+    '<div id="bookqpanel">' + bookQPanel(id) + '</div>';
   renderQPanel();
   window.scrollTo(0, 0);
 }
@@ -362,10 +363,25 @@ function essayPanel(id) {
     h += '<div class="qcard"><div class="qtext">مفيش أسئلة مقالية للفصل ده في الملف اللي بعتّه</div>' +
       '<div class="small">ملف <b>مقالي.pdf</b> فيه خمسة أسئلة: تلاتة على الفصل الأول، وواحد على الفصل التاني، وواحد على التصميم المتجاوب اللي في الفصل الخامس. مفيش فيه أسئلة مقالية على الفصل ' + (id === 3 ? "التالت" : "الرابع") + '، ومش هألف أسئلة من عندي.</div></div>';
   }
-  if (id === 5) {
-    h += '<div class="note">الكتاب نفسه فيه عشرة أسئلة مراجعة في آخر الفصل الخامس (ص 172–173) — افتحها من «صفحات الكتاب» في الفصل.</div>';
-  }
   return h;
+}
+
+/* ================= book's own end-of-chapter questions ================= */
+function bookQPanel(id) {
+  var b = (window.BOOKQ || {})[id];
+  if (!b) return "";
+  var h = '<div class="bookq">' +
+    '<div class="bqh"><h3>أسئلة الكتاب</h3><span class="tag">' + b.items.length + ' أسئلة</span></div>' +
+    '<div class="bqsub">' + b.heading + ' — منقولة بنصها من الكتاب، ص ' + b.page.replace(/^ص /, "") +
+    '. دي أسئلة الكتاب نفسه، مش جزء من الـ250 سؤال اللي فوق، وأرقامها زي ما هي في الكتاب.</div>' +
+    '<div class="note" style="margin-bottom:16px">الكتاب مش بينشر إجابات للأسئلة دي — مفيش مفتاح إجابات في الملف، ودي أسئلة مقالية بتتحل بالكتابة، فمفيش «شوف الإجابة» هنا.</div>';
+  if (b.extra) h += '<div class="extra">' + b.extra + '</div>';
+  h += b.items.map(function (q, i) {
+    var pg = (b.pages && b.pages[i + 1]) ? 'الكتاب ص ' + b.pages[i + 1] : 'الكتاب ص ' + b.page.replace(/^ص /, "");
+    return '<div class="qcard"><div class="qhead"><span class="qnum">' + (i + 1) + '</span><span class="qref">' + pg + '</span></div>' +
+      '<div class="qtext">' + q + '</div></div>';
+  }).join("");
+  return h + '</div>';
 }
 
 /* ================= bank events ================= */
