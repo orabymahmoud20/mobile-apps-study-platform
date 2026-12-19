@@ -67,7 +67,7 @@ function closeImage() {
 
 /* ================= home ================= */
 function salawatBand() {
-  var phrase = 'صلى الله على النبي محمد <span class="mq-s">\uFDFA</span>';
+  var phrase = 'صلى الله على النبي محمد';
   var one = '';
   for (var i = 0; i < 12; i++) one += '<span class="mq-item">' + phrase + '<i class="mq-sep">\u2022</i></span>';
   return '<div class="mq" role="marquee" aria-label="صلى الله على النبي محمد">' +

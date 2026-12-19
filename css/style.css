@@ -28,6 +28,7 @@ body[data-ch="5"]{--acc:#4d6b3f;--acc-soft:#ecf1e6}
 
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
+html{overflow-x:clip}
 body{
   background:var(--bg);color:var(--ink);
   font-family:"Segoe UI","Tahoma","Noto Naskh Arabic","Noto Sans Arabic","Arial",sans-serif;
@@ -304,7 +305,6 @@ ul.steps{margin:10px 0 0;padding-inline-start:22px;font-size:15.5px;line-height:
 .mq-track{display:flex;width:max-content;direction:ltr;animation:mqscroll 46s linear infinite;will-change:transform}
 .mq-grp{display:flex;direction:rtl;unicode-bidi:isolate;white-space:nowrap}
 .mq-item{font-size:16.5px;font-weight:600;color:var(--acc);letter-spacing:0;padding-inline:20px;line-height:1.55}
-.mq-s{font-size:1.22em;vertical-align:-2px;margin-inline-start:2px}
 .mq-sep{font-style:normal;opacity:.38;margin-inline-start:18px;font-size:11px;vertical-align:middle}
 @keyframes mqscroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .mq:hover .mq-track{animation-play-state:paused}
