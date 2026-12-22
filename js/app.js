@@ -481,7 +481,7 @@ function renderSummary(id) {
 
 
 /* ================= Dr Sahar true/false (same quiz component as the banks) ================= */
-var DSKEY = "mph_drsahar_v1";
+var DSKEY = "mph_drsahar_v2";
 var DS = { ans: {}, wrongOnly: false };
 try {
   var dsRaw = localStorage.getItem(DSKEY);
