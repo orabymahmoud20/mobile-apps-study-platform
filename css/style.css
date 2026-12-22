@@ -375,3 +375,32 @@ pre.code code{font-family:inherit;white-space:pre}
 
 /* Dr Sahar true/false — reuses the .qcard/.qopt/.qexp component */
 .qacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+/* ---------- infographic sections ---------- */
+.sheetacts{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 8px}
+.sgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:10px 0 16px}
+.scard{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px;
+       cursor:zoom-in;box-shadow:var(--shadow);transition:.15s}
+.scard:hover{border-color:var(--acc);transform:translateY(-2px)}
+.scard img{display:block;width:100%;height:auto;border-radius:10px;background:#fff}
+.scard figcaption{font-size:13.5px;color:var(--muted);text-align:center;margin-top:8px}
+@media (max-width:640px){.sgrid{grid-template-columns:1fr}}
+
+/* ---------- viewer: zoom + pan controls ---------- */
+.vsep{width:1px;height:22px;background:#2b353d;flex:0 0 auto}
+.vnum{width:68px;padding:6px 8px;border-radius:8px;border:1px solid #2d3740;background:#0f1418;color:#e9eef2;
+      font-family:inherit;font-size:14px;text-align:center}
+.vstage.zoomed{cursor:grab}
+.vstage.zoomed:active{cursor:grabbing}
+.vfoot #v-range{flex:1 1 120px;min-width:90px;accent-color:var(--acc)}
+@media (max-width:640px){
+  .vfoot{gap:6px;padding:6px 8px}
+  .vfoot .counter{min-width:0;font-size:12.5px;width:100%;order:-1}
+  .vfoot .vbtn{padding:5px 9px;font-size:12.5px}
+  .vfoot #v-range{display:none}
+  .vsep{display:none}
+  .vnum{width:56px;font-size:13px}
+}
+
+/* credit line inside a colored section hero */
+.chhero .small{color:rgba(255,255,255,.9)}

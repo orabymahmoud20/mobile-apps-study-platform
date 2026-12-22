@@ -28,6 +28,13 @@ function openMemo(chId) {
   renderViewer();
 }
 
+function openSheet(which, page) {
+  var S = SHEETS[which]; if (!S) return;
+  var imgs = []; for (var n = 1; n <= S.pages; n++) imgs.push(sheetImg(S.key, n));
+  V = { open: true, type: "deck", ch: 0, key: "sheet", i: Math.max(0, Math.min((page || 1) - 1, S.pages - 1)), images: imgs, title: S.title, sub: S.src, labels: [], mark: null, zoom: 1 };
+  renderViewer();
+}
+
 function openProject() {
   V = { open: true, type: "deck", ch: 0, key: "project", i: 0, images: [PROJECT.img], title: PROJECT.title, sub: PROJECT.src, labels: [], mark: null, zoom: 1 };
   renderViewer();
@@ -63,7 +70,7 @@ function renderViewer() {
       return '<a class="vbtn" style="' + (d.key === V.key ? "background:var(--acc);border-color:var(--acc);color:#08120f" : "") + '" href="#/ch/' + V.ch + '/deck/' + d.key + '">' + d.title + '</a>';
     }).join("");
   }
-  var counter = isBook ? bookCounter() : (V.key === "memo" ? ("صفحة " + (V.i + 1) + " من " + V.images.length) : ("شريحة " + (V.i + 1) + " من " + V.images.length));
+  var counter = isBook ? bookCounter() : ((V.key === "memo" || V.key === "sheet") ? ("صفحة " + (V.i + 1) + " من " + V.images.length) : ("شريحة " + (V.i + 1) + " من " + V.images.length));
 
   viewer.innerHTML =
     '<div class="vhead"><div><div class="vt">' + V.title + '</div><div class="vs">' + V.sub + '</div></div>' +
@@ -75,18 +82,31 @@ function renderViewer() {
     '<div class="page-wrap" id="page-wrap"><img id="v-img" src="' + V.images[V.i] + '" alt=""></div>' +
     '<button class="arrow next" id="v-next" title="التالي">‹</button>' +
     '</div>' +
-    '<div class="vfoot"><span class="counter" id="v-counter">' + counter + '</span>' +
-    '<button class="vbtn" id="v-zoomout" title="تصغير">-</button>' +
+    '<div class="vfoot">' +
+    '<button class="vbtn" id="v-prevb">→ السابق</button>' +
+    '<span class="counter" id="v-counter">' + counter + '</span>' +
+    '<button class="vbtn" id="v-nextb">التالي ←</button>' +
+    '<span class="vsep"></span>' +
+    '<input type="number" id="v-page" class="vnum" min="1" max="' + V.images.length + '" value="' + (V.i + 1) + '">' +
+    '<span class="small" id="v-pagetotal">من ' + V.images.length + '</span>' +
+    '<button class="vbtn" id="v-goto">اذهب</button>' +
+    '<span class="vsep"></span>' +
+    '<button class="vbtn" id="v-zoomout" title="تصغير">− تصغير</button>' +
     '<button class="vbtn" id="v-zoomfit">ملاءمة</button>' +
-    '<button class="vbtn" id="v-zoomin" title="تكبير">+</button>' +
+    '<button class="vbtn" id="v-zoomin" title="تكبير">+ تكبير</button>' +
+    '<span class="small" id="v-zoomval">100%</span>' +
     '<input type="range" id="v-range" min="0" max="' + (V.images.length - 1) + '" value="' + V.i + '">' +
-    '<span class="small" style="color:#8d99a3">' + (isBook ? "اسحب أو استخدم الأسهم" : "استخدم الأسهم") + '</span></div>' +
+    '</div>' +
     '<div class="thumbs-bar" id="v-thumbs" style="display:none"></div>';
 
   document.getElementById("v-close").onclick = function () { closeViewer(); };
   document.getElementById("v-prev").onclick = function () { move(-1); };
   document.getElementById("v-next").onclick = function () { move(1); };
   document.getElementById("v-range").oninput = function () { jump(+this.value); };
+  document.getElementById("v-prevb").onclick = function () { move(-1); };
+  document.getElementById("v-nextb").onclick = function () { move(1); };
+  document.getElementById("v-goto").onclick = function () { var n = parseInt(document.getElementById("v-page").value, 10); if (n) jump(Math.min(Math.max(1, n), V.images.length) - 1); };
+  document.getElementById("v-page").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); var n = parseInt(this.value, 10); if (n) jump(Math.min(Math.max(1, n), V.images.length) - 1); } });
   document.getElementById("v-zoomin").onclick = function () { setZoom(V.zoom + 0.25); };
   document.getElementById("v-zoomout").onclick = function () { setZoom(V.zoom - 0.25); };
   document.getElementById("v-zoomfit").onclick = function () { setZoom(1); };
@@ -102,7 +122,7 @@ function renderViewer() {
 }
 
 function setZoom(z) {
-  V.zoom = Math.min(4, Math.max(1, Math.round(z * 100) / 100));
+  V.zoom = Math.min(6, Math.max(1, Math.round(z * 100) / 100));
   applyFit();
 }
 
@@ -122,6 +142,14 @@ function applyFit() {
   st.style.alignItems = zoomed ? "flex-start" : "center";
   var fit = document.getElementById("v-zoomfit");
   if (fit) fit.textContent = zoomed ? Math.round(V.zoom * 100) + "%" : "ملاءمة";
+  var zv = document.getElementById("v-zoomval");
+  if (zv) zv.textContent = Math.round(V.zoom * 100) + "%";
+  st.classList.toggle("zoomed", zoomed);
+}
+
+function panBy(dx, dy) {
+  var st = document.getElementById("v-stage"); if (!st) return;
+  st.scrollLeft += dx; st.scrollTop += dy;
 }
 
 window.addEventListener("resize", function () { if (V.open && V.type !== "pdf") applyFit(); });
@@ -131,9 +159,10 @@ function updateViewer() {
   img.onload = applyFit;
   img.src = V.images[V.i];
   document.getElementById("v-range").value = V.i;
+  var pi = document.getElementById("v-page"); if (pi) pi.value = V.i + 1;
   document.getElementById("v-counter").innerHTML = V.type === "book"
     ? bookCounter()
-    : ("شريحة " + (V.i + 1) + " من " + V.images.length);
+    : ((V.key === "memo" || V.key === "sheet") ? ("صفحة " + (V.i + 1) + " من " + V.images.length) : ("شريحة " + (V.i + 1) + " من " + V.images.length));
   var th = document.getElementById("v-thumbs");
   if (th) { for (var i = 0; i < th.children.length; i++) { th.children[i].className = (i === V.i ? "on" : ""); } }
   if (V.type === "book" && V.ch) {
@@ -176,16 +205,54 @@ document.addEventListener("keydown", function (e) {
   else if (e.key === "ArrowLeft" || e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); move(1); }
   else if (e.key === "ArrowRight" || e.key === "ArrowUp" || e.key === "PageUp") { e.preventDefault(); move(-1); }
 });
-var tx = 0, ty = 0;
+var tx = 0, ty = 0, pinch0 = 0, pinchZ = 1, pan0 = null, moved = false;
+function touchDist(t) {
+  var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY;
+  return Math.sqrt(dx * dx + dy * dy) || 1;
+}
 document.addEventListener("touchstart", function (e) {
-  if (!V.open) return; tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+  if (!V.open) return;
+  if (e.touches.length === 2) { pinch0 = touchDist(e.touches); pinchZ = V.zoom; pan0 = null; return; }
+  tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+  moved = false;
+  if (V.zoom > 1.001) pan0 = { x: tx, y: ty };
 }, { passive: true });
+document.addEventListener("touchmove", function (e) {
+  if (!V.open) return;
+  if (e.touches.length === 2) {
+    if (e.cancelable) e.preventDefault();
+    if (!pinch0) { pinch0 = touchDist(e.touches); pinchZ = V.zoom; }
+    setZoom(pinchZ * touchDist(e.touches) / pinch0);
+    moved = true;
+    return;
+  }
+  if (pan0 && V.zoom > 1.001) {
+    if (e.cancelable) e.preventDefault();
+    panBy(pan0.x - e.touches[0].clientX, pan0.y - e.touches[0].clientY);
+    pan0 = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    moved = true;
+  }
+}, { passive: false });
 document.addEventListener("touchend", function (e) {
   if (!V.open) return;
+  if (e.touches.length === 0) { pinch0 = 0; pan0 = null; }
+  if (moved) { moved = false; return; }
   var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+  if (V.zoom > 1.001) return;
   if (Math.abs(dx) < 45 || Math.abs(dy) > Math.abs(dx)) return;
   move(dx < 0 ? 1 : -1);
 }, { passive: true });
+
+/* mouse drag to pan when zoomed */
+document.addEventListener("mousedown", function (e) {
+  if (!V.open || V.zoom <= 1.001) return;
+  var st = document.getElementById("v-stage");
+  if (!st || !st.contains(e.target)) return;
+  var sx = e.clientX, sy = e.clientY;
+  function mv(ev) { panBy(sx - ev.clientX, sy - ev.clientY); sx = ev.clientX; sy = ev.clientY; }
+  function up() { document.removeEventListener("mousemove", mv); document.removeEventListener("mouseup", up); }
+  document.addEventListener("mousemove", mv); document.addEventListener("mouseup", up);
+});
 
 /* ================= PDF mode (native viewer in our chrome) ================= */
 var PV = { open: false, file: null, pages: 0, page: 1, zoom: "page-width", title: "", note: "", idx: null, loading: false, results: [], ri: 0 };
@@ -330,6 +397,13 @@ function route(keepScroll) {
   var parts = h.split("/").filter(Boolean);
   V.open = false; PV.open = false; viewer.classList.remove("open"); viewer.innerHTML = ""; document.body.style.overflow = "";
   if (parts[0] === "dr-sahar") { viewDrSahar(); setNav("dr"); window.scrollTo(0, 0); return; }
+  if (parts[0] === "summary" || parts[0] === "yara") {
+    viewSheet(parts[0]);
+    setNav(parts[0] === "summary" ? "summary" : "yara");
+    window.scrollTo(0, 0);
+    if (parts[1]) { openSheet(parts[0], parseInt(parts[1], 10) || 1); }
+    return;
+  }
   if (parts[0] === "path") { viewPath(); setNav("path"); window.scrollTo(0, 0); return; }
   if (parts[0] === "files") { viewFiles(); setNav("files"); window.scrollTo(0, 0); return; }
   if (parts[0] === "book") { viewHome(); setNav("home"); openBook(0); return; }
@@ -349,6 +423,13 @@ function route(keepScroll) {
 document.addEventListener("click", function (e) {
   var sc = e.target.closest ? e.target.closest("[data-scroll]") : null;
   if (sc) { var el = document.getElementById(sc.getAttribute("data-scroll")); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+  var sh = e.target.closest ? e.target.closest("[data-sheetopen]") : null;
+  if (sh) {
+    e.preventDefault();
+    var sp = sh.getAttribute("data-sheetopen").split(":");
+    openSheet(sp[0], parseInt(sp[1], 10) || 1);
+    return;
+  }
   var mo = e.target.closest ? e.target.closest("[data-memoopen]") : null;
   if (mo) { e.preventDefault(); openMemo(parseInt(mo.getAttribute("data-memoopen"), 10) || 0); return; }
   var pd = e.target.closest ? e.target.closest("[data-pdfopen],[data-pdfnav],[data-pdfgo],[data-pdfsearch]") : null;

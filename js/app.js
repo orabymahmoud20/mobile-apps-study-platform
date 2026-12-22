@@ -101,7 +101,46 @@ function viewHome() {
     '</section>' +
     salawatBand() +
     '<section class="sec"><div class="sec-head"><h2>الفصول</h2><span class="hint">بالترتيب اللي في الكتاب</span></div><div class="cards">' + cards + '</div></section>' +
+    sheetsSection() +
     homeGallery();
+}
+
+/* ================= infographic sheets ================= */
+var SHEET_STYLE = {
+  summary: { c: "#3aa189", soft: "#12312c" },
+  yara: { c: "#b57a9c", soft: "#2e1f29" }
+};
+function sheetsSection() {
+  var cards = ["summary", "yara"].map(function (k) {
+    var S = SHEETS[k], st = SHEET_STYLE[k];
+    return '<div class="chcard" style="--c:' + st.c + '">' +
+      '<div class="cn">' + ICON.pdf + '</div>' +
+      '<div class="cinfo"><h3>' + S.title + '</h3><div class="cmeta">' + S.sub + '</div></div>' +
+      '<div class="cgo"><a class="btn btn-sm" href="#/' + k + '">' + ICON.arrow + 'افتح</a></div></div>';
+  }).join("");
+  return '<section class="sec"><div class="sec-head"><h2>ملخصات ومراجعات</h2><span class="hint">إنفوجرافات — ' + (SHEETS.summary.pages + SHEETS.yara.pages) + ' صفحة</span></div><div class="cards">' + cards + '</div></section>';
+}
+
+function viewSheet(which) {
+  setCh(null);
+  var S = SHEETS[which]; if (!S) { location.hash = "#/"; return; }
+  document.title = S.title + " — " + SITE.course;
+  var thumbs = "";
+  for (var i = 1; i <= S.pages; i++) {
+    thumbs += '<figure class="scard" data-sheetopen="' + which + ':' + i + '"><img loading="lazy" src="' + sheetImg(S.key, i) + '" alt="صفحة ' + i + '"><figcaption>صفحة ' + i + '</figcaption></figure>';
+  }
+  app.innerHTML =
+    '<div class="chhero"><div class="crumb"><a href="#/">الفصول</a> / ' + S.title + '</div>' +
+    '<h1>' + S.title + '</h1><div class="en" style="text-align:right">Infographic · ' + S.pages + ' pages</div>' +
+    '<div class="hrow"><span class="hm">' + S.note + '</span></div>' +
+    (S.credit ? '<div class="small" style="margin-top:10px">' + S.credit + '</div>' : '') + '</div>' +
+    '<div class="sheetacts">' +
+    '<button class="btn btn-primary" data-sheetopen="' + which + ':1">' + ICON.play + 'اقرا الإنفوجراف</button>' +
+    '<button class="btn btn-ghost" data-pdfopen="' + S.file + '" data-pdfpages="' + S.pages + '" data-pdfpage="1" data-pdftitle="' + S.title + '">' + ICON.pdf + 'PDF</button>' +
+    '<a class="btn btn-ghost" download href="' + pdfPath(S.file) + '">' + ICON.pdf + 'تحميل الملف</a>' +
+    '</div>' +
+    '<div class="sgrid">' + thumbs + '</div>' +
+    '<div class="note">في العارض: زرار <b>+ تكبير</b> و<b>− تصغير</b> و<b>ملاءمة</b>، والتكبير بصباعين على الموبايل، وتحريك الصفحة بالسحب وهي مكبّرة، ورقم الصفحة في الشريط اللي تحت.</div>';
 }
 
 /* ================= files ================= */
@@ -118,6 +157,13 @@ function viewFiles() {
   var memoRow = fileRow(ICON.pdf, MEMO.title, MEMO.src + " · " + MEMO.pages + " صفحة — تطبيقات الهواتف، UX/UI، Figma، Dart، Flutter",
     '<button class="btn btn-primary btn-sm" data-memoopen="0">' + ICON.play + 'اقرا</button>' +
     '<button class="btn btn-ghost btn-sm" data-pdfopen="' + MEMO.file + '" data-pdfpages="' + MEMO.pages + '" data-pdfpage="1" data-pdftitle="' + MEMO.title + '">' + ICON.pdf + 'PDF</button>');
+
+  var sheetRows = ["summary", "yara"].map(function (k) {
+    var S = SHEETS[k];
+    return fileRow(ICON.pdf, S.title, S.src + " · " + S.pages + " صفحة",
+      '<a class="btn btn-primary btn-sm" href="#/' + k + '">' + ICON.play + 'افتح</a>' +
+      '<button class="btn btn-ghost btn-sm" data-pdfopen="' + S.file + '" data-pdfpages="' + S.pages + '" data-pdfpage="1" data-pdftitle="' + S.title + '">' + ICON.pdf + 'PDF</button>');
+  }).join("");
 
   var groups = CHAPTERS.map(function (ch) {
     var rows = ch.decks.map(function (d) {
@@ -138,6 +184,7 @@ function viewFiles() {
 
   app.innerHTML =
     '<div class="chhero"><div class="crumb"><a href="#/">الفصول</a> / الملفات</div><h1>كل ملفات المادة</h1><div class="en" style="text-align:right">Book · Decks · Appendices</div></div>' +
+    '<div class="filegroup"><div class="ghead"><span class="dot" style="background:var(--acc)"></span><h3>ملخصات ومراجعات</h3></div>' + sheetRows + '</div>' +
     '<div class="filegroup"><div class="ghead"><span class="dot" style="background:var(--acc)"></span><h3>المذكرة الدراسية</h3></div>' + memoRow + '</div>' +
     '<div class="filegroup"><div class="ghead"><span class="dot" style="background:var(--acc)"></span><h3>الكتاب</h3></div>' + bookRow + '</div>' +
     groups +

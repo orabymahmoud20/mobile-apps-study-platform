@@ -56,6 +56,27 @@ var MEMO = {
   }
 };
 
+var SHEETS = {
+  summary: {
+    key: "book-summary", file: "book-summary", pages: 4,
+    title: "ملخص الكتاب",
+    sub: "إنفوجراف 4 صفحات — من الفكرة إلى الإطلاق",
+    src: "إنفوجراف إنتاج تطبيقات الهواتف المحمولة.pdf",
+    credit: "الملخص اللي الدكتورة قالت يذاكروه.",
+    note: "تصميم الهاتف وتحليل المستخدم (1/4) · Figma والتفاعل (2/4) · Dart وبيئة التطوير (3/4) · Flutter والتطبيق التكاملي (4/4).",
+    where: "الملخص اللي الدكتورة قالت يذاكروه"
+  },
+  yara: {
+    key: "yara-essay", file: "yara-essay", pages: 5,
+    title: "الأسئلة المقالية — يارا",
+    sub: "إنفوجراف 5 صفحات — أسئلة الفصل الثاني المقالية",
+    src: "إنفوجراف مراجعة الفصل الثاني.pdf",
+    note: "الأسئلة المقالية للفصل الثاني بإجاباتها: أبعاد تجربة المستخدم، التصميم المتمركز حول المستخدم، رحلة المستخدم وتدفق المستخدم، هندسة المعلومات، مبادئ تصميم الواجهة، والتسلسل الهرمي البصري.",
+    where: "مراجعة الفصل الثاني"
+  }
+};
+function sheetImg(key, n) { return "assets/deck/" + key + "/p" + String(n).padStart(3, "0") + ".webp"; }
+
 function pdfPath(file) { return "assets/pdf/" + file + ".pdf"; }
 function pdfURL(file, page, zoom) { return pdfPath(file) + "#page=" + page + "&zoom=" + (zoom || "page-width"); }
 function pdfIndexPath(file) { return "assets/search/" + file + ".js"; }
