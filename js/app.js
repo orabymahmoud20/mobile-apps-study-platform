@@ -479,6 +479,98 @@ function renderSummary(id) {
   return '<div style="max-width:820px">' + h + '</div>';
 }
 
+
+/* ================= Dr Sahar true/false (same quiz component as the banks) ================= */
+var DSKEY = "mph_drsahar_v1";
+var DS = { ans: {}, wrongOnly: false };
+try {
+  var dsRaw = localStorage.getItem(DSKEY);
+  if (dsRaw) { var dsObj = JSON.parse(dsRaw); if (dsObj && dsObj.ans) DS.ans = dsObj.ans; }
+} catch (e) { DS.ans = {}; }
+function dsSave() { try { localStorage.setItem(DSKEY, JSON.stringify({ ans: DS.ans })); } catch (e) {} }
+function dsAnswered(n) { var v = DS.ans[n]; return v === 0 || v === 1 || v === "0" || v === "1"; }
+function dsRevealed(n) { return DS.ans[n] === "r"; }
+function dsScore() {
+  var items = (window.DRSAHAR ? window.DRSAHAR.items : []), right = 0, wrong = 0;
+  items.forEach(function (it) {
+    if (!dsAnswered(it.n)) return;
+    if ((DS.ans[it.n] === 1 || DS.ans[it.n] === "1") === !!it.a) right++; else wrong++;
+  });
+  return { total: items.length, right: right, wrong: wrong, left: items.length - right - wrong };
+}
+function dsCard(it) {
+  var answered = dsAnswered(it.n), revealed = dsRevealed(it.n);
+  var chosen = answered ? (DS.ans[it.n] === 1 || DS.ans[it.n] === "1") : null;
+  var corr = !!it.a, corrIdx = corr ? 1 : 0, corrText = corr ? "صح" : "غلط";
+  if (DS.wrongOnly && !(answered && chosen !== corr)) return "";
+  var opts = [["صح", 1], ["غلط", 0]].map(function (o) {
+    var cls = "qopt";
+    if (answered) { if (o[1] === corrIdx) cls += " ok"; else if (o[1] === (chosen ? 1 : 0)) cls += " bad"; }
+    else if (revealed && o[1] === corrIdx) cls += " ok";
+    return '<button class="' + cls + '" data-ds-opt="' + it.n + '" data-ds-v="' + o[1] + '" ' + ((answered || revealed) ? "disabled" : "") + '>' + o[0] + '</button>';
+  }).join("");
+  var h = '<div class="qcard" id="ds-' + it.n + '">' +
+    '<div class="qhead"><span class="qnum">' + it.n + '</span></div>' +
+    '<div class="qtext">' + it.q + '</div>' +
+    '<div class="qopts two">' + opts + '</div>';
+  if (answered) {
+    h += '<div class="qexp ' + (chosen === corr ? "good" : "bad") + '"><b>' + (chosen === corr ? "صح. " : "الإجابة الصح: " + corrText + ". ") + '</b>' + it.why + '</div>';
+    if (it.note) h += '<div class="small" style="margin-top:8px">' + it.note + '</div>';
+    h += '<div class="qacts"><button class="btn btn-ghost btn-sm" data-ds-reset="' + it.n + '">إعادة</button></div>';
+  } else if (revealed) {
+    h += '<div class="qexp good"><b>الإجابة الصح: ' + corrText + '. </b>' + it.why + '</div>';
+    if (it.note) h += '<div class="small" style="margin-top:8px">' + it.note + '</div>';
+    h += '<div class="qacts"><button class="btn btn-ghost btn-sm" data-ds-reset="' + it.n + '">إعادة</button></div>';
+  } else {
+    h += '<div class="qacts"><button class="btn btn-ghost btn-sm" data-ds-reveal="' + it.n + '">شوف الإجابة</button></div>';
+  }
+  return h + '</div>';
+}
+function dsHeader() {
+  var st = dsScore();
+  return '<div class="qscore"><div class="qsc-n"><b id="q-right">' + st.right + '</b> صح</div>' +
+    '<div class="qsc-n bad"><b id="q-wrong">' + st.wrong + '</b> غلط</div>' +
+    '<div class="qsc-n"><b id="q-left">' + st.left + '</b> فاضل</div>' +
+    '<div class="qbar2"><i id="q-bar" style="width:' + Math.round((st.right + st.wrong) / st.total * 100) + '%"></i></div>' +
+    '<div class="qsc-acts"><button class="btn btn-ghost btn-sm" data-ds-wrong="1" ' + (st.wrong > 0 ? '' : 'style="display:none"') + '>' +
+    (DS.wrongOnly ? "اعرض الكل" : "راجع اللي غلطت فيه") + '</button>' +
+    '<button class="btn btn-ghost btn-sm" data-ds-resetall="1">أعد من الأول</button></div></div>';
+}
+function dsRefresh() {
+  var head = document.getElementById("dshead"); if (head) head.innerHTML = dsHeader();
+  var list = document.getElementById("dslist");
+  if (list) {
+    var html = window.DRSAHAR.items.map(dsCard).join("");
+    if (!html) html = '<div class="qcard"><div class="qtext">مفيش أسئلة غلط — كله صح.</div></div>';
+    list.innerHTML = html;
+  }
+}
+function viewDrSahar() {
+  setCh(null);
+  var D = window.DRSAHAR;
+  document.title = D.title + " — " + SITE.course;
+  app.innerHTML =
+    '<div class="chhero"><div class="crumb"><a href="#/">الفصول</a> / أسئلة الدكتورة سحر</div>' +
+    '<h1>' + D.title + '</h1><div class="en" style="text-align:right">True / False — with the reason</div>' +
+    '<div class="hrow"><span class="hm">' + D.items.length + ' عبارة · اختار صح أو غلط، والإجابة والسبب يظهروا بعد الاختيار</span></div></div>' +
+    '<div id="dshead">' + dsHeader() + '</div>' +
+    '<div id="dslist">' + D.items.map(dsCard).join("") + '</div>';
+  window.scrollTo(0, 0);
+}
+document.addEventListener("click", function (e) {
+  var t = e.target.closest ? e.target.closest("[data-ds-opt],[data-ds-reveal],[data-ds-reset],[data-ds-resetall],[data-ds-wrong]") : null;
+  if (!t) return;
+  if (t.hasAttribute("data-ds-opt")) {
+    var n = t.getAttribute("data-ds-opt"), v = t.getAttribute("data-ds-v");
+    if (DS.ans[n] === 0 || DS.ans[n] === 1) return;
+    DS.ans[n] = (v === "1") ? 1 : 0; dsSave(); dsRefresh(); return;
+  }
+  if (t.hasAttribute("data-ds-reveal")) { DS.ans[t.getAttribute("data-ds-reveal")] = "r"; dsSave(); dsRefresh(); return; }
+  if (t.hasAttribute("data-ds-reset")) { delete DS.ans[t.getAttribute("data-ds-reset")]; dsSave(); dsRefresh(); return; }
+  if (t.hasAttribute("data-ds-resetall")) { DS.ans = {}; DS.wrongOnly = false; dsSave(); dsRefresh(); return; }
+  if (t.hasAttribute("data-ds-wrong")) { DS.wrongOnly = !DS.wrongOnly; dsRefresh(); return; }
+});
+
 /* ================= image events ================= */
 document.addEventListener("click", function (e) {
   var t = e.target.closest ? e.target.closest("[data-img],[data-imgclose]") : null;

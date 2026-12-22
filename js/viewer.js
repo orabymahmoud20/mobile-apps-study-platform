@@ -329,6 +329,7 @@ function route(keepScroll) {
   var h = location.hash.replace(/^#\/?/, "");
   var parts = h.split("/").filter(Boolean);
   V.open = false; PV.open = false; viewer.classList.remove("open"); viewer.innerHTML = ""; document.body.style.overflow = "";
+  if (parts[0] === "dr-sahar") { viewDrSahar(); setNav("dr"); window.scrollTo(0, 0); return; }
   if (parts[0] === "path") { viewPath(); setNav("path"); window.scrollTo(0, 0); return; }
   if (parts[0] === "files") { viewFiles(); setNav("files"); window.scrollTo(0, 0); return; }
   if (parts[0] === "book") { viewHome(); setNav("home"); openBook(0); return; }

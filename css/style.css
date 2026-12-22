@@ -372,3 +372,6 @@ pre.code code{font-family:inherit;white-space:pre}
 .memocard .minfo b{display:block;font-size:15.5px;margin-bottom:3px}
 .memocard .minfo span{font-size:13px;color:var(--muted);display:block;line-height:1.65}
 @media (max-width:560px){.memocard{flex-wrap:wrap}.memocard .minfo{flex:1 1 100%;order:3}.memocard .btn{margin-inline-start:auto}}
+
+/* Dr Sahar true/false — reuses the .qcard/.qopt/.qexp component */
+.qacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
